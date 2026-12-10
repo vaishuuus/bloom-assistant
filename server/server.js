@@ -16,6 +16,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", require("./routes/authRoutes")); // NEW (auth route, below health)
 
+app.use("/api/products", require("./routes/productRoutes"));
 app.use(notFound);     // NEW (error handlers, after ALL routes)
 app.use(errorHandler); // NEW
 

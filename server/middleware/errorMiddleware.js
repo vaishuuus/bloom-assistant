@@ -15,6 +15,10 @@ const errorHandler = (err, req, res, next) => {
     statusCode = 400;
     message = `${Object.keys(err.keyValue)[0]} already exists`;
   }
+    if (err.name === "CastError") {
+    statusCode = 404;
+    message = "Resource not found";
+  }
 
   res.status(statusCode).json({ message });
 };
