@@ -29,7 +29,10 @@ const productRules = [
   body("occasion").optional().isArray().withMessage("Occasion must be a list"),
   body("occasion.*").isIn(OCCASIONS).withMessage(`Occasion must be one of: ${OCCASIONS.join(", ")}`),
   body("colors").optional().isArray().withMessage("Colors must be a list"),
-  body("imageUrl").optional({ values: "falsy" }).isURL().withMessage("Image URL must be a valid URL"),
+    body("imageUrl")
+    .optional({ values: "falsy" })
+    .custom((v) => /^https?:\/\/\S+$/.test(v) || /^\/images\/\S+$/.test(v))
+    .withMessage("Image must be a full URL or a path like /images/name.jpg"),
 ];
 
 // For updates, every field is optional (only validate what is sent)
@@ -40,7 +43,10 @@ const productUpdateRules = [
   body("occasion").optional().isArray().withMessage("Occasion must be a list"),
   body("occasion.*").isIn(OCCASIONS).withMessage(`Occasion must be one of: ${OCCASIONS.join(", ")}`),
   body("colors").optional().isArray().withMessage("Colors must be a list"),
-  body("imageUrl").optional({ values: "falsy" }).isURL().withMessage("Image URL must be a valid URL"),
+    body("imageUrl")
+    .optional({ values: "falsy" })
+    .custom((v) => /^https?:\/\/\S+$/.test(v) || /^\/images\/\S+$/.test(v))
+    .withMessage("Image must be a full URL or a path like /images/name.jpg"),
 ];
 const orderRules = [
   body("items").isArray({ min: 1 }).withMessage("Order must have at least one item"),

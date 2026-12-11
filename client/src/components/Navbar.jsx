@@ -21,6 +21,8 @@ export default function Navbar() {
         </Link>
         {user ? (
           <>
+            <Link to="/orders">My orders</Link>
+            {user.role === "admin" && <Link to="/admin">Admin</Link>}
             <Link to="/account">Account</Link>
             <span className="greeting">Hi, {user.name}</span>
             <button onClick={handleLogout}>Logout</button>

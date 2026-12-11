@@ -12,7 +12,14 @@ export default function ProductCard({ product }) {
   return (
     <div className="product-card">
       {product.imageUrl ? (
-        <img src={product.imageUrl} alt={product.name} className="product-img" />
+        <img
+  src={product.imageUrl}
+  alt={product.name}
+  className="product-img"
+  onError={(e) => {
+    e.currentTarget.style.display = "none";
+  }}
+/>
       ) : (
         <div className="product-img placeholder">🌸</div>
       )}
