@@ -1,8 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { count } = useCart();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -14,6 +16,9 @@ export default function Navbar() {
     <nav className="navbar">
       <Link to="/" className="brand">🌸 Bloom</Link>
       <div className="nav-links">
+        <Link to="/cart">
+          Cart{count > 0 && <span className="badge">{count}</span>}
+        </Link>
         {user ? (
           <>
             <Link to="/account">Account</Link>
