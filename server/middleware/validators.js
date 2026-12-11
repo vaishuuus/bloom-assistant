@@ -42,4 +42,19 @@ const productUpdateRules = [
   body("colors").optional().isArray().withMessage("Colors must be a list"),
   body("imageUrl").optional({ values: "falsy" }).isURL().withMessage("Image URL must be a valid URL"),
 ];
-module.exports = { validate, registerRules, loginRules, productRules, productUpdateRules };
+const orderRules = [
+  body("items").isArray({ min: 1 }).withMessage("Order must have at least one item"),
+  body("items.*.product").isMongoId().withMessage("Each item needs a valid product id"),
+  body("items.*.quantity").isInt({ min: 1, max: 20 }).withMessage("Quantity must be between 1 and 20"),
+  body("deliveryAddress").trim().isLength({ min: 10 }).withMessage("Delivery address must be at least 10 characters"),
+  body("note").optional().isString().withMessage("Note must be text"),
+];
+
+const orderStatusRules = [
+  body("status").isIn(["confirmed", "delivered"]).withMessage("Status must be confirmed or delivered"),
+];
+module.exports = {
+  validate, registerRules, loginRules,
+  productRules, productUpdateRules,
+  orderRules, orderStatusRules,
+};
