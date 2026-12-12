@@ -262,7 +262,7 @@ The tests cover seven areas:
 
 **Testing documentation:**
 
-- [Complete Testing &amp; Findings](docs/TESTING.md)
+- [Complete Testing & Findings](docs/TESTING.md)
 - [Initial Test Results](docs/first-run.txt)
 - [Final Test Results](docs/test-results.txt)
 
@@ -284,15 +284,20 @@ Additional edge cases, implementation details, and testing evidence are document
 
 ## Screenshots
 
-### Home Page
+### Home Page and VirtuaL Assistant
 <img width="958" height="476" alt="home" src="https://github.com/user-attachments/assets/4486b119-1740-465f-80fc-240755e02c6f" />
-###  Virtual Assistant
+
 <img width="950" height="474" alt="assistant1" src="https://github.com/user-attachments/assets/69d8fb05-995a-4488-98b8-abb77451556f" />
 <img width="958" height="477" alt="assistant2" src="https://github.com/user-attachments/assets/7133b52d-b484-4d13-9704-2cc83a20f798" />
 
 
                   
-### Checkout, Orders and Admin Dashboard
+### Checkout, Tests and Admin Dashboard
+<img width="959" height="474" alt="checkout-orders" src="https://github.com/user-attachments/assets/5f9c5234-4fd5-4682-a44a-7eb2a7c1623a" />
+
+<img width="275" height="389" alt="test" src="https://github.com/user-attachments/assets/95487647-eef2-4d91-aa4c-dc953f7e532f" />
+
+<img width="959" height="478" alt="admin" src="https://github.com/user-attachments/assets/1ad00b69-6cdb-4f72-8b14-de8941c81dea" />
 
 
 
