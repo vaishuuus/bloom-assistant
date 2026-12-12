@@ -18,6 +18,7 @@ app.use("/api/auth", require("./routes/authRoutes")); // NEW (auth route, below 
 
 app.use("/api/products", require("./routes/productRoutes"));
 app.use("/api/orders", require("./routes/orderRoutes"));
+app.use("/api/assistant", require("./routes/assistantRoutes"));
 app.use(notFound);     // NEW (error handlers, after ALL routes)
 app.use(errorHandler); // NEW
 

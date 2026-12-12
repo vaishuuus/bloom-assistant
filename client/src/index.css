@@ -235,3 +235,38 @@ textarea {
 
 .checks { display: flex; flex-wrap: wrap; gap: 12px; }
 .check { display: flex; align-items: center; gap: 4px; font-weight: 400; }
+
+.chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.bubble {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+.bubble.bot {
+  background: #fff;
+  align-self: flex-start;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.bubble.user {
+  background: #c2185b;
+  color: #fff;
+  align-self: flex-end;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip {
+  background: #fff;
+  color: #c2185b;
+  border: 1px solid #c2185b;
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.chip:hover { background: #fce4ec; }
+
+.reasons {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #555;
+  font-size: 0.85rem;
+}
+.restart { margin-top: 16px; }

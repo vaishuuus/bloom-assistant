@@ -59,8 +59,23 @@ const orderRules = [
 const orderStatusRules = [
   body("status").isIn(["confirmed", "delivered"]).withMessage("Status must be confirmed or delivered"),
 ];
+const assistantRules = [
+  body("occasion")
+    .optional({ values: "falsy" })
+    .isIn(OCCASIONS)
+    .withMessage(`Occasion must be one of: ${OCCASIONS.join(", ")}`),
+  body("color")
+    .optional({ values: "falsy" })
+    .isString().withMessage("Color must be text")
+    .trim()
+    .toLowerCase(),
+  body("budget")
+    .optional({ values: "falsy" })
+    .isFloat({ min: 1 }).withMessage("Budget must be a positive number"),
+];
 module.exports = {
   validate, registerRules, loginRules,
   productRules, productUpdateRules,
   orderRules, orderStatusRules,
+  assistantRules,
 };

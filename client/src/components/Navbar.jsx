@@ -16,6 +16,7 @@ export default function Navbar() {
     <nav className="navbar">
       <Link to="/" className="brand">🌸 Bloom</Link>
       <div className="nav-links">
+        <Link to="/assistant">✨ Assistant</Link>
         <Link to="/cart">
           Cart{count > 0 && <span className="badge">{count}</span>}
         </Link>
