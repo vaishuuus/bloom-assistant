@@ -285,16 +285,15 @@ Additional edge cases, implementation details, and testing evidence are document
 ## Screenshots
 
 ### Home Page and Virtual Assistant
+<img width="958" height="476" alt="home" src="https://github.com/user-attachments/assets/4486b119-1740-465f-80fc-240755e02c6f" />
+<img width="958" height="476" alt="home" src="https://github.com/user-attachments/assets/7f64fcef-8244-44e4-a2b8-c624642a3a3d" />
+<img width="958" height="476" alt="home" src="https://github.com/user-attachments/assets/6910ee98-2558-404c-9f27-082d6140914a" />
 
-| Home Page | Ask Bloom Assistant |
-| --------- | ------------------- |
-|           |                     |
 
+                  
 ### Checkout, Orders and Admin Dashboard
 
-| Checkout and Orders | Admin Dashboard |
-| ------------------- | --------------- |
-|                     |                 |
+
 
 ### Automated Testing
 
