@@ -1,13 +1,22 @@
-const Product = require("../models/Product");
-const asyncHandler = require("../middleware/asyncHandler");
-
-// GET /api/products?occasion=&color=&minPrice=&maxPrice=&search=&page=&limit=
 const getProducts = asyncHandler(async (req, res) => {
-  const { occasion, color, minPrice, maxPrice, search } = req.query;
-  const page = Math.max(parseInt(req.query.page) || 1, 1);
-  const limit = Math.min(parseInt(req.query.limit) || 12, 50);
+  const { occasion, color, minPrice, maxPrice, search, page: rawPage, limit: rawLimit } = req.query;
+
+  // Every parameter must be a single value (blocks ?search=a&search=b and similar)
+  const values = [occasion, color, minPrice, maxPrice, search, rawPage, rawLimit];
+  if (values.some((v) => v !== undefined && typeof v !== "string")) {
+    res.status(400);
+    throw new Error("Query parameters must be single values");
+  }
+  if ([minPrice, maxPrice].some((v) => v && Number.isNaN(Number(v)))) {
+    res.status(400);
+    throw new Error("Price filters must be numbers");
+  }
+
+  const page = Math.max(parseInt(rawPage) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(rawLimit) || 12, 1), 50);
 
   const filter = {};
+  //
 
   if (occasion) filter.occasion = occasion;
   if (color) filter.colors = color.toLowerCase();
