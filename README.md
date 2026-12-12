@@ -178,9 +178,9 @@ Create a `.env` file inside the `server` directory:
 
 ```env
 PORT=5000
-MONGO_URI=your_mongodb_atlas_connection_string
-MONGO_URI_TEST=your_test_database_connection_string
-JWT_SECRET=your_long_random_secret
+MONGO_URI
+MONGO_URI_TEST
+JWT_SECRET
 ```
 
 Refer to `.env.example` for the required environment variables.
