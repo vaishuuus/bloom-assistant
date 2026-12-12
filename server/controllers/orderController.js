@@ -92,48 +92,59 @@ const getOrderById = asyncHandler(async (req, res) => {
   res.json(order);
 });
 
+// Required current status for each new status. Order flow: pending, confirmed, delivered
+const STATUS_FLOW = { confirmed: "pending", delivered: "confirmed" };
+
 // PUT /api/orders/:id/status  (admin)
 const updateOrderStatus = asyncHandler(async (req, res) => {
-  const order = await Order.findById(req.params.id);
-  if (!order) {
-    res.status(404);
-    throw new Error("Order not found");
-  }
-  if (order.status === "cancelled") {
-    res.status(400);
-    throw new Error("Cancelled orders cannot be updated");
-  }
+  const { status } = req.body;
 
-  order.status = req.body.status;
-  await order.save();
+  // One atomic step: change the status only if the order is in the right state
+  const order = await Order.findOneAndUpdate(
+    { _id: req.params.id, status: STATUS_FLOW[status] },
+    { status },
+    { new: true }
+  );
+
+  if (!order) {
+    const existing = await Order.findById(req.params.id);
+    res.status(existing ? 400 : 404);
+    throw new Error(
+      existing ? `Cannot change a ${existing.status} order to ${status}` : "Order not found"
+    );
+  }
   res.json(order);
 });
 
 // PUT /api/orders/:id/cancel  (owner, only while pending)
 const cancelOrder = asyncHandler(async (req, res) => {
-  const order = await Order.findById(req.params.id);
+  // One atomic step: only the owner of a still-pending order can flip it to cancelled
+  const order = await Order.findOneAndUpdate(
+    { _id: req.params.id, user: req.user._id, status: "pending" },
+    { status: "cancelled" },
+    { new: true }
+  );
+
   if (!order) {
-    res.status(404);
-    throw new Error("Order not found");
-  }
-  if (order.user.toString() !== req.user._id.toString()) {
-    res.status(403);
-    throw new Error("Not allowed to cancel this order");
-  }
-  if (order.status !== "pending") {
+    const existing = await Order.findById(req.params.id);
+    if (!existing) {
+      res.status(404);
+      throw new Error("Order not found");
+    }
+    if (existing.user.toString() !== req.user._id.toString()) {
+      res.status(403);
+      throw new Error("Not allowed to cancel this order");
+    }
     res.status(400);
     throw new Error("Only pending orders can be cancelled");
   }
 
-  // Give the stock back
+  // Only the request that won the status change gives the stock back
   await Promise.all(
     order.items.map((item) =>
       Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity } })
     )
   );
-
-  order.status = "cancelled";
-  await order.save();
   res.json(order);
 });
 
