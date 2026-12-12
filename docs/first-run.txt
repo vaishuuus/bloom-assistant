@@ -1,0 +1,424 @@
+
+> server@1.0.0 test
+> jest --runInBand --verbose --no-color
+
+  console.error
+    ◇ injected env (4) from .env
+
+      1 | require("dns").setServers(["8.8.8.8", "8.8.4.4"]); // keep only if you needed the DNS fix
+    > 2 | require("dotenv").config();
+        |                   ^
+      3 |
+      4 | const testUri = process.env.MONGO_URI_TEST;
+      5 | if (!testUri) throw new Error("MONGO_URI_TEST is missing in server/.env");
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.<anonymous> (tests/setupEnv.js:2:19)
+
+FAIL tests/general.test.js
+  general API behaviour
+    √ health check responds (41 ms)
+    √ unknown routes return a JSON 404 (6 ms)
+    × malformed JSON returns 400, not 500 (27 ms)
+
+  ● general API behaviour › malformed JSON returns 400, not 500
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 500
+
+      20 |       .set("Content-Type", "application/json")
+      21 |       .send('{"email": ');
+    > 22 |     expect(res.status).toBe(400);
+         |                        ^
+      23 |   });
+      24 | });
+
+      at Object.toBe (tests/general.test.js:22:24)
+
+  console.error
+    ◇ injected env (4) from .env
+
+      1 | require("dns").setServers(["8.8.8.8", "8.8.4.4"]); // keep only if you needed the DNS fix
+    > 2 | require("dotenv").config();
+        |                   ^
+      3 |
+      4 | const testUri = process.env.MONGO_URI_TEST;
+      5 | if (!testUri) throw new Error("MONGO_URI_TEST is missing in server/.env");
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (tests/setupEnv.js:2:19)
+
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+FAIL tests/edgecases.test.js (11.786 s)
+  request handling
+    × an oversized body returns 413, not 500 (87 ms)
+    × assistant works when no body is sent at all (61 ms)
+    × unexpected errors do not leak internal details (52 ms)
+  query parameters
+    × repeated parameters return 400, not 500 (72 ms)
+    × non-numeric price filters return 400 (55 ms)
+    × a negative limit is treated as at least 1 (270 ms)
+  auth edge cases
+    √ a token belonging to a deleted user is rejected (483 ms)
+    √ login ignores the letter case of the email (530 ms)
+    √ two simultaneous registrations with one email create one account (415 ms)
+  concurrency
+    √ two customers racing for the last bouquet: exactly one wins (1098 ms)
+    × cancelling the same order twice at once restores stock only once (852 ms)
+  order state rules
+    × a delivered order cannot be moved back to confirmed (1446 ms)
+    × a pending order cannot jump straight to delivered (1166 ms)
+    √ cancelling an order whose product was deleted does not crash (1273 ms)
+
+  ● request handling › an oversized body returns 413, not 500
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 413
+    Received: 500
+
+      23 |       .post("/api/auth/register")
+      24 |       .send({ name: "a".repeat(200000), email: "big@example.com", password: "secret123" });
+    > 25 |     expect(res.status).toBe(413);
+         |                        ^
+      26 |   });
+      27 |
+      28 |   test("assistant works when no body is sent at all", async () => {
+
+      at Object.toBe (tests/edgecases.test.js:25:24)
+
+  ● request handling › assistant works when no body is sent at all
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 500
+
+      28 |   test("assistant works when no body is sent at all", async () => {
+      29 |     const res = await request(app).post("/api/assistant/recommend");
+    > 30 |     expect(res.status).toBe(200);
+         |                        ^
+      31 |   });
+      32 |
+      33 |   test("unexpected errors do not leak internal details", () => {
+
+      at Object.toBe (tests/edgecases.test.js:30:24)
+
+  ● request handling › unexpected errors do not leak internal details
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      Object {
+    -   "message": "Internal server error",
+    +   "message": "connect ECONNREFUSED 10.0.0.5:27017",
+      },
+
+    Number of calls: 1
+
+      40 |     errorHandler(new Error("connect ECONNREFUSED 10.0.0.5:27017"), {}, res, () => {});
+      41 |     expect(res.statusCode).toBe(500);
+    > 42 |     expect(res.json).toHaveBeenCalledWith({ message: "Internal server error" });
+         |                      ^
+      43 |     spy.mockRestore();
+      44 |   });
+      45 | });
+
+      at Object.toHaveBeenCalledWith (tests/edgecases.test.js:42:22)
+
+  ● query parameters › repeated parameters return 400, not 500
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 500
+
+      49 |     const a = await request(app).get("/api/products?search=a&search=b");
+      50 |     const b = await request(app).get("/api/products?color=red&color=blue");
+    > 51 |     expect(a.status).toBe(400);
+         |                      ^
+      52 |     expect(b.status).toBe(400);
+      53 |   });
+      54 |
+
+      at Object.toBe (tests/edgecases.test.js:51:22)
+
+  ● query parameters › non-numeric price filters return 400
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+      55 |   test("non-numeric price filters return 400", async () => {
+      56 |     const res = await request(app).get("/api/products?minPrice=abc");
+    > 57 |     expect(res.status).toBe(400);
+         |                        ^
+      58 |   });
+      59 |
+      60 |   test("a negative limit is treated as at least 1", async () => {
+
+      at Object.toBe (tests/edgecases.test.js:57:24)
+
+  ● query parameters › a negative limit is treated as at least 1
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    2
+
+      63 |     const res = await request(app).get("/api/products?limit=-5");
+      64 |     expect(res.status).toBe(200);
+    > 65 |     expect(res.body.products.length).toBeLessThanOrEqual(1);
+         |                                      ^
+      66 |   });
+      67 | });
+      68 |
+
+      at Object.toBeLessThanOrEqual (tests/edgecases.test.js:65:38)
+
+  ● concurrency › cancelling the same order twice at once restores stock only once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        200,
+    -   400,
+    +   200,
+      ]
+
+      114 |
+      115 |     const results = await Promise.all([cancel(), cancel()]);
+    > 116 |     expect(results.map((r) => r.status).sort()).toEqual([200, 400]);
+          |                                                 ^
+      117 |     expect((await Product.findById(rose._id)).stock).toBe(10);
+      118 |   });
+      119 | });
+
+      at Object.toEqual (tests/edgecases.test.js:116:49)
+
+  ● order state rules › a delivered order cannot be moved back to confirmed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      137 |     expect((await setStatus("confirmed")).status).toBe(200);
+      138 |     expect((await setStatus("delivered")).status).toBe(200);
+    > 139 |     expect((await setStatus("confirmed")).status).toBe(400);
+          |                                                   ^
+      140 |   });
+      141 |
+      142 |   test("a pending order cannot jump straight to delivered", async () => {
+
+      at Object.toBe (tests/edgecases.test.js:139:51)
+
+  ● order state rules › a pending order cannot jump straight to delivered
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+      142 |   test("a pending order cannot jump straight to delivered", async () => {
+      143 |     const { setStatus } = await setup();
+    > 144 |     expect((await setStatus("delivered")).status).toBe(400);
+          |                                                   ^
+      145 |   });
+      146 |
+      147 |   test("cancelling an order whose product was deleted does not crash", async () => {
+
+      at Object.toBe (tests/edgecases.test.js:144:51)
+
+  console.error
+    ◇ injected env (4) from .env
+
+      1 | require("dns").setServers(["8.8.8.8", "8.8.4.4"]); // keep only if you needed the DNS fix
+    > 2 | require("dotenv").config();
+        |                   ^
+      3 |
+      4 | const testUri = process.env.MONGO_URI_TEST;
+      5 | if (!testUri) throw new Error("MONGO_URI_TEST is missing in server/.env");
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (tests/setupEnv.js:2:19)
+
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+PASS tests/orders.test.js (23.797 s)
+  POST /api/orders
+    √ requires login (890 ms)
+    √ creates an order, calculates the total and reduces stock (1144 ms)
+    √ ignores a price sent by the client (1001 ms)
+    √ merges duplicate lines for the same product (1203 ms)
+    √ rejects an order bigger than the stock and leaves stock unchanged (1112 ms)
+    √ rolls back stock already taken when a later item fails (1074 ms)
+    √ returns 404 for an unknown product (995 ms)
+    √ validates quantity, items and address (1170 ms)
+  viewing orders
+    √ a customer only sees their own orders (1269 ms)
+    √ a customer cannot list all orders, an admin can (1230 ms)
+    √ a customer cannot open someone else's order (1490 ms)
+  cancelling and status changes
+    √ cancelling a pending order restores stock (2239 ms)
+    √ a customer cannot cancel someone else's order (2983 ms)
+    √ admin can confirm an order, after which it cannot be cancelled (1176 ms)
+    √ admin cannot set an invalid status (953 ms)
+
+  console.error
+    ◇ injected env (4) from .env
+
+      1 | require("dns").setServers(["8.8.8.8", "8.8.4.4"]); // keep only if you needed the DNS fix
+    > 2 | require("dotenv").config();
+        |                   ^
+      3 |
+      4 | const testUri = process.env.MONGO_URI_TEST;
+      5 | if (!testUri) throw new Error("MONGO_URI_TEST is missing in server/.env");
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (tests/setupEnv.js:2:19)
+
+(node:17208) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+PASS tests/products.test.js (8.846 s)
+  GET /api/products
+    √ lists all products with paging info (220 ms)
+    √ paginates results (209 ms)
+    √ filters by occasion (196 ms)
+    √ filters by maximum price (193 ms)
+    √ searches by name, ignoring case (199 ms)
+    √ handles special characters in search without crashing (206 ms)
+  GET /api/products/:id
+    √ returns one product (174 ms)
+    √ returns 404 for a malformed id (150 ms)
+    √ returns 404 for an id that does not exist (176 ms)
+  POST /api/products
+    √ rejects a request with no token (177 ms)
+    √ rejects a customer (577 ms)
+    √ lets an admin create a product (and saves it in the database) (635 ms)
+    √ rejects an invalid price (490 ms)
+    √ rejects an unknown occasion (479 ms)
+  PUT and DELETE /api/products/:id
+    √ admin can update stock (553 ms)
+    √ admin can delete a product (542 ms)
+
+  console.error
+    ◇ injected env (4) from .env
+
+      1 | require("dns").setServers(["8.8.8.8", "8.8.4.4"]); // keep only if you needed the DNS fix
+    > 2 | require("dotenv").config();
+        |                   ^
+      3 |
+      4 | const testUri = process.env.MONGO_URI_TEST;
+      5 | if (!testUri) throw new Error("MONGO_URI_TEST is missing in server/.env");
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (tests/setupEnv.js:2:19)
+
+PASS tests/assistant.test.js
+  POST /api/assistant/recommend
+    √ returns recommendations for valid answers (268 ms)
+    √ treats colour case-insensitively (311 ms)
+    √ works with an empty body (110 ms)
+    √ rejects an unknown occasion and a negative budget (62 ms)
+
+  console.error
+    ◇ injected env (4) from .env
+
+      1 | require("dns").setServers(["8.8.8.8", "8.8.4.4"]); // keep only if you needed the DNS fix
+    > 2 | require("dotenv").config();
+        |                   ^
+      3 |
+      4 | const testUri = process.env.MONGO_URI_TEST;
+      5 | if (!testUri) throw new Error("MONGO_URI_TEST is missing in server/.env");
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (tests/setupEnv.js:2:19)
+
+PASS tests/auth.test.js (6.437 s)
+  POST /api/auth/register
+    √ creates a user and returns a token (280 ms)
+    √ stores the password hashed, not as plain text (325 ms)
+    √ ignores a role sent by the client (no self-promotion to admin) (229 ms)
+    √ rejects a duplicate email (355 ms)
+    √ rejects a short password (48 ms)
+    √ rejects an invalid email (52 ms)
+  POST /api/auth/login
+    √ logs in with correct details (387 ms)
+    √ rejects a wrong password (434 ms)
+    √ rejects an unknown email with the same message (96 ms)
+  GET /api/auth/me
+    √ rejects a request with no token (50 ms)
+    √ rejects an invalid token (46 ms)
+    √ returns the user (without a password) for a valid token (455 ms)
+
+  console.error
+    ◇ injected env (4) from .env
+
+      1 | require("dns").setServers(["8.8.8.8", "8.8.4.4"]); // keep only if you needed the DNS fix
+    > 2 | require("dotenv").config();
+        |                   ^
+      3 |
+      4 | const testUri = process.env.MONGO_URI_TEST;
+      5 | if (!testUri) throw new Error("MONGO_URI_TEST is missing in server/.env");
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (tests/setupEnv.js:2:19)
+
+PASS tests/recommender.test.js
+  recommend()
+    √ ranks occasion + colour matches first and marks the perfect match (4 ms)
+    √ never recommends out-of-stock products (1 ms)
+    √ treats the budget as a hard limit (1 ms)
+    √ suggests the cheapest option when nothing fits the budget
+    √ handles everything being sold out (1 ms)
+    √ falls back to closest options when the preferences match nothing
+    √ works with no preferences and returns the priciest first (1 ms)
+    √ returns at most 3 results
+
+Test Suites: 2 failed, 5 passed, 7 total
+Tests:       10 failed, 62 passed, 72 total
+Snapshots:   0 total
+Time:        57.929 s
+Ran all test suites.

@@ -6,8 +6,22 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "test": "jest --runInBand --verbose",
+    "test:report": "jest --runInBand --verbose --coverage"
   },
+  "jest": {
+  "testEnvironment": "node",
+  "testTimeout": 30000,
+  "setupFiles": ["<rootDir>/tests/setupEnv.js"],
+  "collectCoverageFrom": [
+    "controllers/**/*.js",
+    "middleware/**/*.js",
+    "models/**/*.js",
+    "routes/**/*.js",
+    "services/**/*.js"
+  ]
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -22,6 +36,8 @@
     "mongoose": "^9.13.4"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
   }
 }
