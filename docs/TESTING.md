@@ -1,3 +1,58 @@
+# Testing & Findings
+
+**Environment:** Node v24.14.1 · Express 5.3.0 · Mongoose 9.13.4 · Jest + Supertest · Windows
+
+## Summary
+
+| Run                     | Result                               | Evidence                            |
+| ----------------------- | ------------------------------------ | ----------------------------------- |
+| First run, before fixes | 62 of 72 passed, **10 failed** | [first-run.txt](first-run.txt)       |
+| Final run, after fixes  | **72 of 72 passed**            | [test-results.txt](test-results.txt) |
+
+The suite has 72 tests in 7 files: auth, products, orders, assistant, recommender, general behaviour, and edge cases (concurrency, state rules, malformed input). It runs against a **separate test database** (`bloomshop_test`), and the test setup refuses to run unless the database name contains "test", so real shop data is never touched. Run it with `cd server && npm test`.
+
+## What the tests prove
+
+- Passwords are stored hashed, and a client cannot register itself as an admin.
+- The server ignores prices sent by the client and calculates the total itself.
+- An order larger than the stock is rejected and leaves stock unchanged; a half-failed order puts back the stock it had already taken.
+- Two customers racing for the last bouquet produce exactly one order (stock never goes negative).
+- Customers cannot read other people's orders or use admin routes.
+- The assistant ranks, filters by budget, and falls back as designed.
+
+## Bugs found and fixed
+
+| #  | Found by                                | Expected / Received                                           | Cause                                                                                                                           | Fix                                                                                          | Commit  |
+| -- | --------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------- |
+| 1  | malformed JSON test                     | 400 / 500                                                     | The body-parser's client-error status was ignored; the error handler turned it into 500                                         | Handle `entity.parse.failed` and pass 4xx statuses through                                 | 413f8b0 |
+| 2  | oversized body test                     | 413 / 500                                                     | Same root cause as #1                                                                                                           | Same fix                                                                                     | 413f8b0 |
+| 3  | assistant with no body                  | 200 / 500                                                     | Express 5 leaves `req.body` undefined when no body is sent, and the controller destructured it                                | Default `req.body` to `{}` in `app.js` (committed together with the new `app.js`)    | ad128f8 |
+| 4  | error-leak test                         | generic message / raw `connect ECONNREFUSED 10.0.0.5:27017` | The handler echoed `err.message` for server errors                                                                            | Log the real error server-side; send "Internal server error"                                 | 413f8b0 |
+| 5  | repeated query params                   | 400 / 500                                                     | `?search=a&search=b` became an array and `.replace` threw                                                                   | Reject non-string query values                                                               | e917cba |
+| 6  | `minPrice=abc`                        | 400 / 404                                                     | My first guess (200 with an empty list) was wrong: NaN caused a Mongoose CastError, which my handler mapped to a misleading 404 | Validate that price filters are numbers                                                      | e917cba |
+| 7  | negative `limit`                      | at most 1 / 2                                                 | `limit(-5)` behaves like 5 in MongoDB                                                                                         | Clamp limit to at least 1                                                                    | e917cba |
+| 8  | cancel the same order twice at once     | [200, 400] / [200, 200]                                       | Check-then-save race: both requests saw "pending", so stock could be restored twice                                             | One atomic `findOneAndUpdate` on status "pending"; only the winning request restores stock | 49e072d |
+| 9  | delivered order moved back to confirmed | 400 / 200                                                     | No status-transition rule                                                                                                       | Atomic, ordered status flow (pending → confirmed → delivered)                              | 49e072d |
+| 10 | pending order jumped to delivered       | 400 / 200                                                     | Same                                                                                                                            | Same                                                                                         | 49e072d |
+
+Two further findings did not come from a failing test:
+
+| #  | Found by                          | What happened                                                                 | Cause                                                                                                                                                       | Fix                                                            | Commit       |
+| -- | --------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------ |
+| 11 | Warnings in test output           | Many `[MONGOOSE] Warning: the 'new' option ... is deprecated` lines per run | `{ new: true }` is deprecated in the installed Mongoose 9                                                                                                 | Use `{ returnDocument: "after" }` in all four places         | <<NEW_HASH>> |
+| 12 | Starting the server after an edit | Server crashed: `ReferenceError: asyncHandler is not defined`               | While replacing `getProducts`, the two `require` lines at the top of `productController.js` were deleted, and I committed before re-running the suite | Restored the imports; I now run `npm test` before committing | 8d4bb11      |
+
+## Edge cases that passed (no change needed)
+
+- Two customers racing for the last bouquet: exactly one order succeeds
+- Two simultaneous registrations with the same email create one account
+- A token belonging to a deleted user is rejected
+- Login ignores the letter case of the email
+- Cancelling an order whose product was deleted does not crash
+
+## Security incident
+
+Real database credentials were accidentally committed in `server/.env.example` (commit `ad128f8`), and GitHub secret scanning flagged them within minutes. I changed the database password, replaced the file with placeholders (commit `8d4bb11`), and closed the alerts as revoked. The old commit remains in the history, but the exposed password no longer works. Lesson: `.env.example` must only ever contain placeholders, and I now check `git grep "mongodb+srv://"` before pushing.
 
 ## Known limitations
 
@@ -16,20 +71,3 @@
 | Search is a regex scan                                        | Slow at large scale                                                 | Pagination and filters                                            | Text index or Atlas Search                            |
 | No frontend automated tests                                   | UI regressions could slip in                                        | Manual checks of the main workflows                               | React Testing Library, Playwright                     |
 | Not deployed, no CI                                           | Reviewers must run it locally                                       | One-command test suite                                            | GitHub Actions and a hosted deploy                    |
-
-
-## Testing Findings and Fixes
-
-|    | Found By                                   | Expected / Received                                                     | Root Cause                                                                                                                                        | Fix Applied                                                                                                         |
-| -- | ------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 1  | Malformed JSON                             | 400 / 500                                                               | Body-parser sets a client-error status, but the error handler only checked `res.statusCode` (200), resulting in a 500 response.                 | Handle `entity.parse.failed` and preserve 4xx status codes.                                                       |
-| 2  | Oversized Request Body                     | 413 / 500                                                               | Same root cause as malformed JSON. The error handler incorrectly converted the 413 response into 500.                                             | Preserve the 413 status code in the error handler.                                                                  |
-| 3  | Assistant Request with No Body             | 200 / 500                                                               | Express 5 leaves `req.body` undefined when no body is provided. The controller destructures it, causing an exception.                           | Default `req.body` to `{}` in `app.js`.                                                                       |
-| 4  | Error Details Exposure                     | `"Internal server error"` / `"connect ECONNREFUSED 10.0.0.5:27017"` | The error handler exposed `err.message` for server errors, leaking internal network details.                                                    | Log the actual error server-side and return a generic error message to clients.                                     |
-| 5  | Repeated Query Parameters                  | 400 / 500                                                               | Parameters such as `?search=a&search=b` are parsed as arrays, causing string methods like `.replace()` or `.toLowerCase()` to throw errors. | Reject non-string query parameter values.                                                                           |
-| 6  | Invalid `minPrice` (`abc`)             | 400 / 404                                                               | An invalid numeric value produced `NaN`, triggering a Mongoose `CastError` that was incorrectly mapped to 404.                                | Validate price filters as numbers before querying the database.                                                     |
-| 7  | Negative Limit                             | At most 1 / 2                                                           | `parseInt("-5")` returns a truthy negative value, and MongoDB interprets a negative limit as a positive absolute limit.                         | Clamp the limit to a minimum of 1.                                                                                  |
-| 8  | Concurrent Double Cancellation             | `[200, 400]` / `[200, 200]`                                         | A check-then-save race allowed both requests to see the order as pending, potentially restoring stock twice.                                      | Use an atomic `findOneAndUpdate` with a `pending` status condition. Only the successful request restores stock. |
-| 9  | Delivered Order Reverted to Confirmed      | 400 / 200                                                               | No status-transition validation prevented an invalid backward transition.                                                                         | Enforce valid status transitions through atomic status updates.                                                     |
-| 10 | Pending Order Directly Marked as Delivered | 400 / 200                                                               | The application allowed an invalid transition from pending directly to delivered.                                                                 | Enforce the allowed order status flow using atomic updates.                                                         |
-| 11 | Mongoose Deprecation Warnings              | N/A                                                                     | The `{ new: true }` option is deprecated in the installed Mongoose version.                                                                     | Replace `{ new: true }` with `{ returnDocument: "after" }`.<br /><br />                                         |
