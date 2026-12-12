@@ -21,7 +21,7 @@ const createOrder = asyncHandler(async (req, res) => {
       const product = await Product.findOneAndUpdate(
         { _id: productId, stock: { $gte: qty } },
         { $inc: { stock: -qty } },
-        { new: true }
+        { returnDocument: "after" }
       );
 
       if (!product) {
@@ -103,7 +103,7 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   const order = await Order.findOneAndUpdate(
     { _id: req.params.id, status: STATUS_FLOW[status] },
     { status },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!order) {
@@ -122,7 +122,7 @@ const cancelOrder = asyncHandler(async (req, res) => {
   const order = await Order.findOneAndUpdate(
     { _id: req.params.id, user: req.user._id, status: "pending" },
     { status: "cancelled" },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!order) {

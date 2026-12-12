@@ -77,7 +77,7 @@ const updateProduct = asyncHandler(async (req, res) => {
   });
 
   const product = await Product.findByIdAndUpdate(req.params.id, updates, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
   if (!product) {
