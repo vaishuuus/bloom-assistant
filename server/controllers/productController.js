@@ -1,3 +1,5 @@
+const Product = require("../models/Product");
+const asyncHandler = require("../middleware/asyncHandler");
 const getProducts = asyncHandler(async (req, res) => {
   const { occasion, color, minPrice, maxPrice, search, page: rawPage, limit: rawLimit } = req.query;
 
